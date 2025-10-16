@@ -1,0 +1,33 @@
+name: Auto Run Diem Danh
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 1 * * *"  # Chạy mỗi ngày lúc 8h sáng (UTC+7 ≈ 1h UTC)
+
+jobs:
+  run-script:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.10"
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+
+      - name: Create credentials file
+        run: |
+          echo "$GOOGLE_CREDENTIALS" > credentials.json
+
+        env:
+          GOOGLE_CREDENTIALS: ${{ secrets.GOOGLE_CREDENTIALS }}
+
+      - name: Run diem_danh.py
+        run: python diem_danh.py
