@@ -1,33 +1,37 @@
-name: Auto Run Diem Danh
+name: Auto Update BangDiem
 
 on:
-  workflow_dispatch:
   schedule:
-    - cron: "0 1 * * *"  # Chạy mỗi ngày lúc 8h sáng (UTC+7 ≈ 1h UTC)
+    - cron: "0 0 * * *"  # chạy mỗi ngày lúc 00:00 UTC
+  workflow_dispatch: # cho phép bấm "Run workflow" thủ công
 
 jobs:
   run-script:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v4
-        with:
-          python-version: "3.10"
+      # ... Các bước Set up Python, Install dependencies, Create service account file giữ nguyên ...
 
-      - name: Install dependencies
-        run: |
-          pip install -r requirements.txt
-
-      - name: Create credentials file
-        run: |
-          echo "$GOOGLE_CREDENTIALS" > credentials.json
-
+      - name: Create service account file
         env:
-          GOOGLE_CREDENTIALS: ${{ secrets.GOOGLE_CREDENTIALS }}
+          SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT }}
+        run: |
+          echo "$SERVICE_ACCOUNT_JSON" > service_account.json
+      
+      # ⚠️ BƯỚC MỚI: Chạy file XepHangNhom.py
+      - name: Run XepHangNhom script
+        run: python XepHangNhom.py
+        
+      # ⚠️ BƯỚC MỚI: Chạy file Xephangdiemcanhan.py
+      - name: Run Xephangdiemcanhan script
+        # Đảm bảo tên file này chính xác 
+        run: python Xephangdiemcanhan.py 
 
-      - name: Run diem_danh.py
-        run: python diem_danh.py
+      - name: Commit and Push changes
+        # ... (Chỉ cần nếu các script Python thay đổi file trong repo) ...
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "Auto update BangDiem data"
